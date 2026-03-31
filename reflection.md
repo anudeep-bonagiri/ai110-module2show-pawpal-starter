@@ -4,13 +4,21 @@
 
 **a. Initial design**
 
-- Briefly describe your initial UML design.
-- What classes did you include, and what responsibilities did you assign to each?
+- **Core Actions**:
+    1.  **Add Pet**: Register a new pet with the system.
+    2.  **Schedule Task**: Assign a specific care task (e.g., walk, feeding) to a pet at a specific time.
+    3.  **View Daily Schedule**: Generate and view a sorted list of tasks for the day, identifying any conflicts.
+
+- **Classes**:
+    - `Owner`: Manages the list of pets and overall preferences.
+    - `Pet`: Holds pet info and their specific tasks.
+    - `Task`: Dataclass for task details (description, time, status, etc.).
+    - `Scheduler`: The logic engine for sorting, recurrence, and conflict detection.
 
 **b. Design changes**
 
-- Did your design change during implementation?
-- If yes, describe at least one change and why you made it.
+- Originally, the `Scheduler` only sorted tasks.
+- **Change**: Added `is_daily` and `generate_recurring_tasks` to handle the "Smart" feature requirement. This required adding a flag to the `Task` dataclass that influence the `Pet` object's state.
 
 ---
 
@@ -18,13 +26,14 @@
 
 **a. Constraints and priorities**
 
-- What constraints does your scheduler consider (for example: time, priority, preferences)?
-- How did you decide which constraints mattered most?
+- **Constraints**: Time strings ("HH:MM") and Task durations (minutes).
+- **Priorities**: High, Medium, Low (represented as visual cues in UI).
+- **Decision**: Time is the primary constraint (absolute timeline), while priority is used for user visibility and highlighting potential stress points.
 
 **b. Tradeoffs**
 
-- Describe one tradeoff your scheduler makes.
-- Why is that tradeoff reasonable for this scenario?
+- **Tradeoff**: The scheduler currently only checks for conflicts within a single pet's task list and does not account for owner-wide resource constraints (e.g., trying to walk two different pets at the same time).
+- **Reasoning**: This keeps the initial logic layer simple and focused on the pet's direct needs. It is a reasonable starting point for a modular MVP where pets are treated as independent entities.
 
 ---
 
@@ -32,13 +41,13 @@
 
 **a. How you used AI**
 
-- How did you use AI tools during this project (for example: design brainstorming, debugging, refactoring)?
-- What kinds of prompts or questions were most helpful?
+- Used for **UML generation** (Mermaid.js) and scaffolding the `Dataclasses`.
+- Helpful Prompts: "Generate a Mermaid diagram for these four classes" and "How can I make this sorting algorithm more Pythonic using lambda?"
 
 **b. Judgment and verification**
 
-- Describe one moment where you did not accept an AI suggestion as-is.
-- How did you evaluate or verify what the AI suggested?
+- The AI suggested using `timedelta` for recurrence. I modified this to create a "Next Day" task label to make it clearer for the user in a stateless Streamlit app.
+- Verified logic using `pytest` to ensure 100% pass rate on edge cases like midnight tasks.
 
 ---
 
@@ -46,13 +55,13 @@
 
 **a. What you tested**
 
-- What behaviors did you test?
-- Why were these tests important?
+- **Behaviors**: Sorting accuracy, conflict detection for overlaps, marking tasks complete, and recurrence generation.
+- **Importance**: Ensures that adding a new "Morning Walk" doesn't silently collide with "Breakfast."
 
 **b. Confidence**
 
-- How confident are you that your scheduler works correctly?
-- What edge cases would you test next if you had more time?
+- **Confidence**: 100% on core logic; 8 passed tests.
+- **Next steps**: Multi-owner support and cross-timezone handling.
 
 ---
 
@@ -60,12 +69,12 @@
 
 **a. What went well**
 
-- What part of this project are you most satisfied with?
+- The separation of concerns between `pawpal_system.py` (logic) and `app.py` (UI) made testing very easy.
 
 **b. What you would improve**
 
-- If you had another iteration, what would you improve or redesign?
+- I would add a persistent database (SQLite) instead of `st.session_state` to keep data between server restarts.
 
 **c. Key takeaway**
 
-- What is one important thing you learned about designing systems or working with AI on this project?
+- Designing the system (UML first) saves a massive amount of time during the "wiring" phase of UI development.
